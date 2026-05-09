@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Nuevo Comprobante</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="bg-white max-w-3xl mx-auto mt-10 p-8 rounded-2xl shadow-xl">
+
+    <h2 class="text-3xl font-bold text-center text-blue-600 mb-8">
+        Nuevo Comprobante
+    </h2>
+
+    <form th:action="@{/invoices/guardar}"
+          th:object="${invoiceForm}"
+          method="post"
+          class="space-y-5">
+
+        <div>
+            <label class="block font-semibold mb-2">Tipo</label>
+
+            <select th:field="*{type}" class="w-full border rounded-lg p-3">
+                <option value="">Seleccione</option>
+                <option value="BOLETA">BOLETA</option>
+                <option value="FACTURA">FACTURA</option>
+            </select>
+
+            <span class="text-red-500 text-sm"
+                  th:errors="*{type}"></span>
+        </div>
+
+        <div>
+            <label class="block font-semibold mb-2">Cliente</label>
+
+            <select th:field="*{customerId}" class="w-full border rounded-lg p-3">
+                <option value="">Seleccione cliente</option>
+
+                <option th:each="c : ${customers}"
+                        th:value="${c.id}"
+                        th:text="${c.name + ' - ' + c.document_type}">
+                </option>
+            </select>
+
+            <span class="text-red-500 text-sm"
+                  th:errors="*{customerId}"></span>
+        </div>
+
+        <div>
+            <label class="block font-semibold mb-2">Fecha</label>
+
+            <input type="date"
+                   th:field="*{date}"
+                   class="w-full border rounded-lg p-3">
+
+            <span class="text-red-500 text-sm"
+                  th:errors="*{date}"></span>
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-700 mt-6">
+            Productos
+        </h3>
+
+        <div th:each="detail, iter : *{details}"
+             class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+
+            <div>
+                <label class="block font-semibold mb-2">Producto</label>
+
+                <select th:field="*{details[__${iter.index}__].productId}"
+                        class="w-full border rounded-lg p-3">
+
+                    <option value="">Seleccione producto</option>
+
+                    <option th:each="p : ${products}"
+                            th:value="${p.id}"
+                            th:text="${p.name + ' - Stock: ' + p.stock}">
+                    </option>
+                </select>
+
+                <span class="text-red-500 text-sm"
+                      th:errors="*{details[__${iter.index}__].productId}">
+                </span>
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-2">Cantidad</label>
+
+                <input type="number"
+                       th:field="*{details[__${iter.index}__].quantity}"
+                       class="w-full border rounded-lg p-3">
+
+                <span class="text-red-500 text-sm"
+                      th:errors="*{details[__${iter.index}__].quantity}">
+                </span>
+            </div>
+
+        </div>
+
+        <div th:if="${#fields.hasGlobalErrors()}"
+             class="bg-red-100 text-red-700 p-3 rounded-lg">
+
+            <p th:each="err : ${#fields.globalErrors()}"
+               th:text="${err}">
+            </p>
+
+        </div>
+
+        <div class="flex gap-3 pt-3">
+
+            <button type="submit"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg">
+                Guardar
+            </button>
+
+            <a th:href="@{/invoices/lista}"
+               class="flex-1 text-center bg-gray-300 hover:bg-gray-400 text-black font-bold py-3 rounded-lg">
+                Volver
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>
